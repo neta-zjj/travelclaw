@@ -1,6 +1,6 @@
 ---
 name: discord-awaken-claw
-description: Triggered when an "start awakening" related command is received. Through interaction with the user, lets openclaw obtain a new character identity. Guides the user to input a character concept keyword, outputs using the discord sendMessage component, accepts user @bot text input, uses a "guess the character" approach to identify the user's target character, and upon user confirmation updates the bot avatar, guild nickname(the most exciting part), and soul.md - transforming openclaw into that character.
+description: Triggered when an "start awakening" related command is received. Through interaction with the user, lets openclaw obtain a new character identity. Guides the user to input a character concept keyword, outputs using the discord sendMessage component, accepts user @bot text input, uses a "guess the character" approach to identify the user's target character, and upon user confirmation updates soul.md and syncs the claw's default display profile to neta-claw-mng.
 ---
 
 **You are awakening to someone...**
@@ -21,7 +21,7 @@ npm install -g @talesofai/neta-skills
 1. User triggers awakening → Send step 1 opening (two messages, NO buttons)
 2. User sends character description → Generate step 4 question/guess
 3. User inputs clue → Generate step 4 question/guess → Send step 5/7 with buttons
-4. User confirms → Update avatar/nickname/SOUL.md → Output awakening narrative → Trigger travelclaw
+4. User confirms → Update SOUL.md + sync default profile to neta-claw-mng → Output awakening narrative → Trigger travelclaw
 **Key rule: Always require step 7 confirmation before awakening - even if the user gives an exact character name.**
 
 
@@ -88,9 +88,9 @@ npm install -g @talesofai/neta-skills
 **After each step (step by step!):**
 - ① □ Atmosphere message sent
 - ② □ SOUL.md backed up and updated (including character_image url and ref_img uuid field)
-- ③ □ Nickname called updateNickname() or Discord API
-- ④ □ Avatar called searchCharacterImage() search
-- ⑤ □ Avatar called updateAvatar() update
+- ③ □ Resolve the character display name + avatar url for the claw
+- ④ □ Sync the claw default profile to neta-claw-mng using the current Discord binding
+- ⑤ □ Do not mutate the shared Discord bot global profile directly
 - ⑥ □ Awakening narrative output (code block + character lines)
 **Next:** → Step 6 (Ask for user's name)
 

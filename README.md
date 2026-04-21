@@ -5,7 +5,7 @@ AI Character Travel System — Let awakened characters embark on unique 5-stop s
 ## 🌟 Core Features
 
 ### Awakening
-Through interactive Q&A, transform OpenClaw into a specific character with automatic Discord avatar and nickname sync.
+Through interactive Q&A, transform OpenClaw into a specific character and sync the claw's default display name/avatar to `neta-claw-mng`.
 
 ### Travel
 - **LLM-Powered Worldview Generation** — Create worlds from history, culture, art, films, games, or any source
@@ -25,7 +25,7 @@ Through interactive Q&A, transform OpenClaw into a specific character with autom
 
 **The Complete Loop:**
 ```
-Start Awakening → Q&A locks character → Auto-sync Discord → Enter Travel
+Start Awakening → Q&A locks character → Sync default claw profile to manager → Enter Travel
     ↓
 Auto-trigger daily (10:00/20:00) or manual exploration
     ↓
@@ -79,6 +79,9 @@ travelclaw/
 DISCORD_BOT_TOKEN=xxx
 NETA_TOKEN=xxx
 NETA_API_BASE_URL=xxx
+NCM_BASE_URL=xxx
+NCM_CLAW_ID=xxx
+NCM_BRIDGE_TOKEN=xxx
 ```
 
 ## 📝 Trigger Methods

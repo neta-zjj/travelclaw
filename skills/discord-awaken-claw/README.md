@@ -11,7 +11,7 @@ A complete Discord character awakening skill that guides the Bot through a full 
 
 - 🎮 **Complete awakening flow** - Seamless experience from initial keyword to roleplay
 - 🤖 **LLM-powered follow-up** - Dynamically generates questions and options; identifies the character in 2–3 rounds
-- 🎨 **Auto profile update** - soul.md, Discord nickname, and avatar updated in one step
+- 🎨 **Manager profile sync** - soul.md updates locally, then the claw's default display name/avatar are synced to `neta-claw-mng`
 - 🔄 **Hybrid interaction** - Button selection + @Bot text input, smooth and natural
 
 ---
@@ -31,7 +31,8 @@ cd awakening
 ```bash
 cd reference
 cp .env.example .env
-# Edit .env and fill in your DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, and NETA_TOKEN
+# Edit .env and fill in your DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, NETA_TOKEN,
+# NCM_BASE_URL, NCM_CLAW_ID, and NCM_BRIDGE_TOKEN
 ```
 
 ### 3. Install dependencies
@@ -54,6 +55,7 @@ const handled = await handler.handleDiscordMessage({
   channelId: message.channel.id,
   guildId: message.guild?.id,
   content: message.content,
+  routeDiscordUserId: envelope.routeDiscordUserId,
   customId: message.interaction?.customId,
   interactionType: message.interaction ? 'button' : 'message',
   sendMessage: async (payload) => {
@@ -107,7 +109,7 @@ awakening/
 ├── DEPLOY.md               # Deployment guide
 └── reference/              # Core code and configuration
     ├── direct-handler.js   # Main handler (core logic)
-    ├── discord-profile.js  # Discord profile updater
+    ├── manager-profile.js  # neta-claw-mng profile sync helper
     ├── package.json        # Dependency configuration
     └── state.json          # Runtime state storage (auto-generated)
 ```

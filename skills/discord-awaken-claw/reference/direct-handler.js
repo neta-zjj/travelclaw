@@ -13,6 +13,7 @@ const STATE_FILE = path.join(__dirname, 'state.json');
 const SOUL_FILE = path.join(__dirname, '../../SOUL.md');
 const ORIGINAL_SOUL_FILE = path.join(__dirname, 'SOUL.md.original');
 const SOUL_BACKUP_FILE = path.join(__dirname, '../../SOUL.pre-awakening.md');
+const { syncManagerDisplayProfile } = require('./manager-profile.js');
 
 // ─── State Management ─────────────────────────────────────────────────
 function loadState() {
@@ -62,6 +63,7 @@ function newGame(channelId, guildId) {
   return {
     channelId,
     guildId,
+    routeDiscordUserId: null,
     word: null,
     answers: [],
     wrongGuesses: [],
@@ -75,6 +77,20 @@ function newGame(channelId, guildId) {
     waitingFor: null,
     chatHistory: [],
   };
+}
+
+function applyContextToGame(game, context) {
+  if (!game || !context || typeof context !== 'object') {
+    return game;
+  }
+  const routeDiscordUserId =
+    typeof context.routeDiscordUserId === 'string' && context.routeDiscordUserId.trim()
+      ? context.routeDiscordUserId.trim()
+      : null;
+  if (routeDiscordUserId) {
+    game.routeDiscordUserId = routeDiscordUserId;
+  }
+  return game;
 }
 
 // ─── Prompts ──────────────────────────────────────────────────────────
@@ -335,8 +351,8 @@ function extractUserIdFromButton(customId) {
   return null;
 }
 
-async function startAwakening(userId, channelId, guildId, sendMessage) {
-  setGame(userId, newGame(channelId, guildId));
+async function startAwakening(userId, channelId, guildId, sendMessage, context = null) {
+  setGame(userId, applyContextToGame(newGame(channelId, guildId), context));
 
   await sendMessage({
     message: `○  Lobster Baby · Waiting to hatch
@@ -520,8 +536,17 @@ async function awaken(userId, channelId, guildId, sendMessage) {
   updateSoulMD(c);
 
   try {
-    const discordProfile = require('./discord-profile.js');
-    await discordProfile.updateDiscordProfile(c, guildId);
+    const syncResult = await syncManagerDisplayProfile({
+      charData: c,
+      discordUserId: game.routeDiscordUserId,
+    });
+    if (syncResult.status === 'ok') {
+      console.log('[Awakening] Manager display profile synced');
+    } else if (syncResult.status === 'skipped') {
+      console.warn('[Awakening] Manager display profile skipped:', syncResult.reason);
+    } else {
+      console.error('[Awakening] Manager display profile sync failed:', syncResult.reason);
+    }
   } catch (err) {
     console.error('[Awakening] Profile update failed:', err.message);
   }
@@ -631,13 +656,17 @@ async function handleDiscordMessage(context, callLLM) {
       // Check awakening command first to avoid interference from stale state
       if (isAwakeningCommand(content)) {
         const state = loadState();
-        delete state[userId];
+        const resetGame = applyContextToGame(newGame(channelId, guildId), context);
+        state[userId] = resetGame;
         saveState(state);
-        await startAwakening(userId, channelId, guildId, sendMessage);
+        await startAwakening(userId, channelId, guildId, sendMessage, context);
         return true;
       }
 
-      const game = getGame(userId);
+      const game = applyContextToGame(getGame(userId), context);
+      if (game) {
+        setGame(userId, game);
+      }
 
       if (game?.awakened) {
         const handled = await handleAwakenedChat(userId, channelId, guildId, content, sendMessage, callLLM);
